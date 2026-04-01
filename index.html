@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIPRO私域管理 - 用户声音洞察</title>
+    <link rel="stylesheet" href="style.css?v=20260323c">
+    <style>
+        /* 内联关键样式备份 */
+        .wc-select-panel { display: none !important; }
+        .wc-select.open .wc-select-panel { display: block !important; }
+        .wc-top-bar { display: flex; align-items: center; justify-content: space-between; }
+        .wc-main-layout { display: flex; gap: 20px; }
+        .wc-left-area { flex: 1; min-width: 0; }
+        .wc-right-panel { width: 300px; flex-shrink: 0; }
+        .wc-canvas-wrap { position: relative; height: 460px; background: #fff; border-radius: 8px; border: 1px solid #f0f0f0; overflow: hidden; }
+        .wc-canvas-wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    </style>
+    <script>
+        // 嵌入模式：隐藏外壳，只保留内容主体
+        if (window.location.search.includes('embed=1')) {
+            document.documentElement.classList.add('embed-mode');
+        }
+    </script>
+    <style>
+        /* 嵌入模式样式 - 去掉顶部导航、侧边栏、筛选栏、面包屑 */
+        html.embed-mode .top-header { display: none !important; }
+        html.embed-mode .global-filter-bar { display: none !important; }
+        html.embed-mode .sidebar { display: none !important; }
+        html.embed-mode .breadcrumb { display: none !important; }
+        html.embed-mode .main-container {
+            margin-top: 0 !important;
+            min-height: 100vh !important;
+        }
+        html.embed-mode .content-area {
+            margin-left: 0 !important;
+            padding: 16px 20px !important;
+            background: #f5f7fa !important;
+        }
+        html.embed-mode body {
+            background: #f5f7fa !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            font-size: 13px;
+            overflow-y: auto;
+        }
+        /* 调整 tab-bar 和内容区顶部间距 */
+        html.embed-mode .tab-bar {
+            margin-top: 0 !important;
+        }
+        /* 微调卡片圆角和阴影，融合龙虾平台风格 */
+        html.embed-mode .stat-card,
+        html.embed-mode .table-container,
+        html.embed-mode .glass-panel {
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+        html.embed-mode .tab-item.active {
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+        /* 详情面板偏移修正 */
+        html.embed-mode .detail-panel {
+            top: 0 !important;
+            height: 100vh !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo">
+                <svg class="logo-svg" width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect width="28" height="28" rx="6" fill="#1890ff"/>
+                    <text x="4" y="20" fill="#fff" font-size="12" font-weight="bold">AI</text>
+                </svg>
+                <span class="logo-text">AIPRO私域管理</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span class="user-name">KANBU(奕武)</span>
+            <div class="user-avatar">
+                <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#e8e8e8"/><circle cx="14" cy="11" r="5" fill="#bbb"/><path d="M4 24c0-5.5 4.5-10 10-10s10 4.5 10 10" fill="#bbb"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- 顶部筛选栏 -->
+    <div class="global-filter-bar">
+        <!-- 游戏名称筛选 -->
+        <div class="gf-item gf-dropdown" id="gfGame">
+            <div class="gf-trigger" data-placeholder="游戏名称">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5L2 4.5v5l5 3 5-3v-5L7 1.5z" stroke="#8c8c8c" stroke-width="1.1" fill="none"/><path d="M2 4.5L7 7.5l5-3M7 7.5V12.5" stroke="#8c8c8c" stroke-width="1.1"/></svg>
+                <span class="gf-value">穿越火线</span>
+                <svg class="gf-arrow" width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+            </div>
+            <div class="gf-dropdown-panel">
+                <div class="gf-dropdown-item active" data-value="穿越火线">穿越火线</div>
+                <div class="gf-dropdown-item" data-value="王者荣耀">王者荣耀</div>
+                <div class="gf-dropdown-item" data-value="和平精英">和平精英</div>
+                <div class="gf-dropdown-item" data-value="英雄联盟手游">英雄联盟手游</div>
+                <div class="gf-dropdown-item" data-value="QQ飞车">QQ飞车</div>
+            </div>
+        </div>
+
+        <div class="gf-divider"></div>
+
+        <!-- 渠道筛选 -->
+        <div class="gf-item gf-dropdown" id="gfChannel">
+            <div class="gf-trigger" data-placeholder="渠道">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="#8c8c8c" stroke-width="1.1"/><circle cx="5" cy="3.5" r="1.2" fill="#8c8c8c"/><circle cx="9" cy="7" r="1.2" fill="#8c8c8c"/><circle cx="4" cy="10.5" r="1.2" fill="#8c8c8c"/></svg>
+                <span class="gf-value">全部渠道</span>
+                <svg class="gf-arrow" width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+            </div>
+            <div class="gf-dropdown-panel">
+                <div class="gf-dropdown-item active" data-value="全部渠道">全部渠道</div>
+                <div class="gf-dropdown-item" data-value="QQ渠道">QQ渠道</div>
+                <div class="gf-dropdown-item" data-value="微信渠道">微信渠道</div>
+                <div class="gf-dropdown-item" data-value="应用宝">应用宝</div>
+                <div class="gf-dropdown-item" data-value="App Store">App Store</div>
+                <div class="gf-dropdown-item" data-value="Google Play">Google Play</div>
+            </div>
+        </div>
+
+        <div class="gf-divider"></div>
+
+        <!-- 时间筛选 -->
+        <div class="gf-item gf-dropdown gf-time-picker" id="gfTime">
+            <div class="gf-trigger" data-placeholder="时间范围">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="2.5" width="11" height="10" rx="1.5" stroke="#8c8c8c" stroke-width="1.1"/><path d="M1.5 5.5h11" stroke="#8c8c8c" stroke-width="1.1"/><path d="M4.5 1v2M9.5 1v2" stroke="#8c8c8c" stroke-width="1.1"/></svg>
+                <span class="gf-value">近7天</span>
+                <svg class="gf-arrow" width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+            </div>
+            <div class="gf-dropdown-panel gf-time-panel">
+                <div class="gf-time-shortcuts">
+                    <div class="gf-time-shortcut active" data-range="7">近7天</div>
+                    <div class="gf-time-shortcut" data-range="30">近30天</div>
+                    <div class="gf-time-shortcut" data-range="month">本月</div>
+                    <div class="gf-time-shortcut" data-range="custom">自定义</div>
+                </div>
+                <div class="gf-time-custom" id="gfTimeCustom" style="display:none;">
+                    <div class="gf-time-row">
+                        <label>开始日期</label>
+                        <input type="date" id="gfTimeStart" value="2026-03-13">
+                    </div>
+                    <div class="gf-time-row">
+                        <label>结束日期</label>
+                        <input type="date" id="gfTimeEnd" value="2026-03-20">
+                    </div>
+                    <button class="gf-time-apply" id="gfTimeApply">确定</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="gf-divider"></div>
+
+        <!-- 操作系统筛选 -->
+        <div class="gf-item gf-dropdown" id="gfOS">
+            <div class="gf-trigger" data-placeholder="操作系统">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="3" y="1.5" width="8" height="11" rx="1.5" stroke="#8c8c8c" stroke-width="1.1"/><path d="M5.5 10.5h3" stroke="#8c8c8c" stroke-width="1.1"/></svg>
+                <span class="gf-value">全部</span>
+                <svg class="gf-arrow" width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+            </div>
+            <div class="gf-dropdown-panel">
+                <div class="gf-dropdown-item active" data-value="全部">全部</div>
+                <div class="gf-dropdown-item" data-value="iOS">iOS</div>
+                <div class="gf-dropdown-item" data-value="Android">Android</div>
+            </div>
+        </div>
+
+        <div class="gf-divider"></div>
+
+        <!-- 数据源筛选 -->
+        <div class="gf-item gf-dropdown" id="gfSource">
+            <div class="gf-trigger" data-placeholder="数据源">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><ellipse cx="7" cy="4" rx="5" ry="2" stroke="#8c8c8c" stroke-width="1.1" fill="none"/><path d="M2 4v3c0 1.1 2.24 2 5 2s5-.9 5-2V4" stroke="#8c8c8c" stroke-width="1.1"/><path d="M2 7v3c0 1.1 2.24 2 5 2s5-.9 5-2V7" stroke="#8c8c8c" stroke-width="1.1"/></svg>
+                <span class="gf-value">全部数据源</span>
+                <svg class="gf-arrow" width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+            </div>
+            <div class="gf-dropdown-panel">
+                <div class="gf-dropdown-item active" data-value="全部数据源">全部数据源</div>
+                <div class="gf-dropdown-item" data-value="会话">会话</div>
+                <div class="gf-dropdown-item" data-value="社区">社区</div>
+            </div>
+        </div>
+
+        <div class="gf-divider"></div>
+
+        <!-- 游戏版本筛选（多选+搜索） -->
+        <div class="gf-item gf-dropdown gf-version-picker" id="gfVersion">
+            <div class="gf-trigger" data-placeholder="游戏版本">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2h8v10H3z" stroke="#8c8c8c" stroke-width="1.1" fill="none" rx="1"/><path d="M5 5h4M5 7.5h4M5 10h2" stroke="#8c8c8c" stroke-width="1"/></svg>
+                <span class="gf-value">全部版本</span>
+                <svg class="gf-arrow" width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+            </div>
+            <div class="gf-dropdown-panel gf-version-panel">
+                <div class="gf-version-search">
+                    <input type="text" placeholder="搜索版本号或名称..." id="gfVersionSearch">
+                    <svg width="12" height="12" viewBox="0 0 12 12" class="gf-version-search-icon"><circle cx="5" cy="5" r="3.5" stroke="#bbb" fill="none" stroke-width="1"/><path d="M8 8l2.5 2.5" stroke="#bbb" stroke-width="1"/></svg>
+                </div>
+                <div class="gf-version-list" id="gfVersionList">
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="全部版本" checked class="gf-version-all">
+                        <span>全部版本</span>
+                    </label>
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="3.2.1">
+                        <span>v3.2.1 - 2026年3月更新</span>
+                    </label>
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="3.2.0">
+                        <span>v3.2.0 - 2026年2月更新</span>
+                    </label>
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="3.1.5">
+                        <span>v3.1.5 - 2026年1月热修复</span>
+                    </label>
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="3.1.4">
+                        <span>v3.1.4 - 2026年1月更新</span>
+                    </label>
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="3.1.3">
+                        <span>v3.1.3 - 2025年12月更新</span>
+                    </label>
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="3.1.2">
+                        <span>v3.1.2 - 2025年11月更新</span>
+                    </label>
+                    <label class="gf-version-option">
+                        <input type="checkbox" value="3.1.1">
+                        <span>v3.1.1 - 2025年10月更新</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 生成洞察报告按钮 -->
+        <button class="gf-report-btn" id="gfReportBtn">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>生成洞察报告</span>
+        </button>
+    </div>
+
+    <div class="main-container">
+        <!-- 左侧边栏 -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item">
+                    <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3h5v5H3zM10 3h5v5h-5zM3 10h5v5H3zM10 10h5v5h-5z" stroke="#8c8c8c" fill="none" stroke-width="1.2"/></svg></div>
+                    <span>欢迎</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="6" r="3" stroke="#8c8c8c" fill="none" stroke-width="1.2"/><path d="M3 16c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#8c8c8c" fill="none" stroke-width="1.2"/></svg></div>
+                    <span>人工干预</span>
+                </a>
+                <div class="nav-group">
+                    <a href="#" class="nav-item parent active-parent">
+                        <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 4h12M3 9h12M3 14h12" stroke="#1890ff" stroke-width="1.5" fill="none"/></svg></div>
+                        <span>质检中心</span>
+                        <svg class="arrow" width="12" height="12" viewBox="0 0 12 12"><path d="M3 5l3 3 3-3" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+                    </a>
+                    <div class="nav-children">
+                        <a href="#" class="nav-child">质检分析</a>
+                        <a href="#" class="nav-child">人工质检</a>
+                        <a href="#" class="nav-child">质检标准配置</a>
+                        <a href="#" class="nav-child">优化操作台</a>
+                    </div>
+                </div>
+                <div class="nav-group">
+                    <a href="#" class="nav-item parent active-parent">
+                        <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3h12v2H3zM3 7h12v2H3zM3 11h8v2H3z" stroke="#1890ff" fill="none" stroke-width="1.2"/><circle cx="14" cy="14" r="2.5" stroke="#1890ff" fill="none" stroke-width="1.2"/></svg></div>
+                        <span>数据中心</span>
+                        <svg class="arrow" width="12" height="12" viewBox="0 0 12 12"><path d="M3 5l3 3 3-3" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+                    </a>
+                    <div class="nav-children">
+                        <a href="#" class="nav-child active">用户声音洞察</a>
+                    </div>
+                </div>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 5l7-3 7 3v8l-7 3-7-3z" stroke="#8c8c8c" fill="none" stroke-width="1.2"/></svg></div>
+                    <span>会话管理</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="14" rx="2" stroke="#8c8c8c" fill="none" stroke-width="1.2"/><path d="M6 6h6M6 9h6M6 12h4" stroke="#8c8c8c" stroke-width="1.2"/></svg></div>
+                    <span>用户标签</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" stroke="#8c8c8c" fill="none" stroke-width="1.2"/><path d="M6 9l2 2 4-4" stroke="#8c8c8c" stroke-width="1.5" fill="none"/></svg></div>
+                    <span>消息配置</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3" stroke="#8c8c8c" fill="none" stroke-width="1.2"/><path d="M9 2v2M9 14v2M2 9h2M14 9h2M4.2 4.2l1.4 1.4M12.4 12.4l1.4 1.4M4.2 13.8l1.4-1.4M12.4 5.6l1.4-1.4" stroke="#8c8c8c" stroke-width="1.2"/></svg></div>
+                    <span>运营工具</span>
+                </a>
+            </nav>
+            <div class="sidebar-expand-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 4l-4 4 4 4" stroke="#999" stroke-width="1.5" fill="none"/></svg>
+                <span>折叠导航栏</span>
+            </div>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="content-area">
+            <!-- 面包屑 -->
+            <div class="breadcrumb">
+                <span class="breadcrumb-item">数据中心</span>
+                <span class="breadcrumb-sep">/</span>
+                <span class="breadcrumb-item">用户声音洞察</span>
+                <span class="breadcrumb-sep">/</span>
+                <span class="breadcrumb-item current" id="breadcrumbCurrent">话题聚类</span>
+            </div>
+
+            <!-- Tab 切换 -->
+            <div class="tab-bar">
+                <div class="tab-item active" data-tab="topics">话题聚类</div>
+                <div class="tab-item" data-tab="wordcloud">词云分析</div>
+                <div class="tab-item" data-tab="emotion">用户情绪洞察</div>
+                <div class="tab-item" data-tab="suggestions">高价值建议识别</div>
+                <div class="tab-item" data-tab="competitors">竞品映射分析</div>
+            </div>
+
+            <!-- ==================== -->
+            <!-- 模块零：话题聚类分析 -->
+            <!-- ==================== -->
+            <div class="tab-panel active" id="panel-topics">
+                <!-- 统计概览 -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-label">话题总数</div>
+                        <div class="stat-number">42</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">本周新增话题</div>
+                        <div class="stat-number highlight-blue">8</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">会话覆盖量</div>
+                        <div class="stat-number highlight-orange">6,847</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">负面占比最高话题</div>
+                        <div class="stat-number highlight-red" style="font-size:18px;line-height:1.6">登录闪退</div>
+                    </div>
+                </div>
+
+                <!-- 工具栏 -->
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-export" id="topicExportBtn">导出</button>
+                        <div class="filter-dropdown">
+                            <span>情感筛选</span>
+                            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="#999" stroke-width="1.2" fill="none"/></svg>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-item active" data-sentiment-filter="all">全部</div>
+                                <div class="dropdown-item" data-sentiment-filter="negative">负面为主</div>
+                                <div class="dropdown-item" data-sentiment-filter="positive">正面为主</div>
+                                <div class="dropdown-item" data-sentiment-filter="neutral">中性为主</div>
+                            </div>
+                        </div>
+                        <div class="filter-dropdown">
+                            <span>趋势筛选</span>
+                            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="#999" stroke-width="1.2" fill="none"/></svg>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-item active">全部</div>
+                                <div class="dropdown-item">上升</div>
+                                <div class="dropdown-item">下降</div>
+                                <div class="dropdown-item">持平</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="sort-group">
+                            <span class="sort-label">排序：</span>
+                            <span class="sort-btn active topic-sort-btn" data-sort="volume">声量</span>
+                            <span class="sort-btn topic-sort-btn" data-sort="negative">负面率</span>
+                            <span class="sort-btn topic-sort-btn" data-sort="trend">趋势变化</span>
+                        </div>
+                        <div class="search-box">
+                            <input type="text" placeholder="搜索话题关键词" id="topicSearchInput">
+                            <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4.5" stroke="#bbb" fill="none" stroke-width="1.2"/><path d="M10 10l3 3" stroke="#bbb" stroke-width="1.2"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 话题排行榜 -->
+                <div class="table-container">
+                    <table class="data-table topic-table">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">排名</th>
+                                <th style="min-width:180px">话题名称</th>
+                                <th style="width:100px">声量（会话数）</th>
+                                <th style="width:80px">占比</th>
+                                <th style="min-width:220px">情感占比</th>
+                                <th style="width:120px">趋势（vs上周）</th>
+                                <th style="width:100px">数据来源</th>
+                                <th style="width:80px">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="topic-row" data-topic-id="1">
+                                <td><span class="rank-badge rank-1">1</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">BUG与技术问题</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">登录闪退</span>
+                                        <span class="topic-sub-tag">卡顿掉帧</span>
+                                        <span class="topic-sub-tag">安装失败</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">1,247</span></td>
+                                <td><span class="percent-num">18.2%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:62%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:25%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:13%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 62%</span>
+                                            <span class="sbl-neutral">中 25%</span>
+                                            <span class="sbl-positive">正 13%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-up">↑ +23.5%</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="1">查看</a></td>
+                            </tr>
+                            <tr class="topic-row" data-topic-id="2">
+                                <td><span class="rank-badge rank-2">2</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">充值支付问题</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">支付失败</span>
+                                        <span class="topic-sub-tag">退款难</span>
+                                        <span class="topic-sub-tag">价格争议</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">986</span></td>
+                                <td><span class="percent-num">14.4%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:58%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:30%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:12%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 58%</span>
+                                            <span class="sbl-neutral">中 30%</span>
+                                            <span class="sbl-positive">正 12%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-up">↑ +12.1%</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="2">查看</a></td>
+                            </tr>
+                            <tr class="topic-row" data-topic-id="3">
+                                <td><span class="rank-badge rank-3">3</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">抽卡概率吐槽</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">概率太低</span>
+                                        <span class="topic-sub-tag">保底机制</span>
+                                        <span class="topic-sub-tag">氪金</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">872</span></td>
+                                <td><span class="percent-num">12.7%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:71%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:18%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:11%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 71%</span>
+                                            <span class="sbl-neutral">中 18%</span>
+                                            <span class="sbl-positive">正 11%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-down">↓ -5.3%</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="3">查看</a></td>
+                            </tr>
+                            <tr class="topic-row" data-topic-id="4">
+                                <td><span class="rank-badge rank-other">4</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">匹配机制不公</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">段位差距</span>
+                                        <span class="topic-sub-tag">挂机队友</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">654</span></td>
+                                <td><span class="percent-num">9.6%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:55%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:32%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:13%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 55%</span>
+                                            <span class="sbl-neutral">中 32%</span>
+                                            <span class="sbl-positive">正 13%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-flat">— 持平</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="4">查看</a></td>
+                            </tr>
+                            <tr class="topic-row" data-topic-id="5">
+                                <td><span class="rank-badge rank-other">5</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">剧情刀（剧情讨论）</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">角色死亡</span>
+                                        <span class="topic-sub-tag">剧情走向</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">541</span></td>
+                                <td><span class="percent-num">7.9%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:38%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:24%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:38%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 38%</span>
+                                            <span class="sbl-neutral">中 24%</span>
+                                            <span class="sbl-positive">正 38%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-up">↑ +45.2%</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="5">查看</a></td>
+                            </tr>
+                            <tr class="topic-row" data-topic-id="6">
+                                <td><span class="rank-badge rank-other">6</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">客服服务评价</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">响应慢</span>
+                                        <span class="topic-sub-tag">态度差</span>
+                                        <span class="topic-sub-tag">解决率低</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">498</span></td>
+                                <td><span class="percent-num">7.3%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:48%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:35%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:17%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 48%</span>
+                                            <span class="sbl-neutral">中 35%</span>
+                                            <span class="sbl-positive">正 17%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-down">↓ -8.7%</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="6">查看</a></td>
+                            </tr>
+                            <tr class="topic-row" data-topic-id="7">
+                                <td><span class="rank-badge rank-other">7</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">新版本更新反馈</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">新功能好评</span>
+                                        <span class="topic-sub-tag">界面改版</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">423</span></td>
+                                <td><span class="percent-num">6.2%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:22%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:30%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:48%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 22%</span>
+                                            <span class="sbl-neutral">中 30%</span>
+                                            <span class="sbl-positive">正 48%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-up">↑ +67.8%</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="7">查看</a></td>
+                            </tr>
+                            <tr class="topic-row" data-topic-id="8">
+                                <td><span class="rank-badge rank-other">8</span></td>
+                                <td>
+                                    <div class="topic-name-cell">
+                                        <span class="topic-name-text">社交功能需求</span>
+                                        <button class="topic-edit-btn" title="编辑话题名称">
+                                            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8.5 1.5l2 2L4 10H2V8L8.5 1.5z" stroke="#8c8c8c" fill="none" stroke-width="1"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="topic-tags-row">
+                                        <span class="topic-sub-tag">好友对战</span>
+                                        <span class="topic-sub-tag">公会系统</span>
+                                    </div>
+                                </td>
+                                <td><span class="volume-num">387</span></td>
+                                <td><span class="percent-num">5.7%</span></td>
+                                <td>
+                                    <div class="sentiment-bar-group">
+                                        <div class="sentiment-bar-wrap">
+                                            <div class="sentiment-bar-seg seg-negative" style="width:18%"></div>
+                                            <div class="sentiment-bar-seg seg-neutral" style="width:42%"></div>
+                                            <div class="sentiment-bar-seg seg-positive" style="width:40%"></div>
+                                        </div>
+                                        <div class="sentiment-bar-labels">
+                                            <span class="sbl-negative">负 18%</span>
+                                            <span class="sbl-neutral">中 42%</span>
+                                            <span class="sbl-positive">正 40%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="trend-tag trend-flat">— 持平</span></td>
+                                <td><span class="source-tag">LLM解析</span></td>
+                                <td><a href="#" class="action-link link-blue topic-drill-btn" data-topic-id="8">查看</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination">
+                    <span class="page-info">共 42 个话题，每页 20 条</span>
+                    <div class="page-btns">
+                        <button class="page-btn" disabled>&lt;</button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn">&gt;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== -->
+            <!-- 话题下钻面板 (覆盖主内容区) -->
+            <!-- ==================== -->
+            <div class="topic-drill-panel" id="topicDrillPanel" style="display:none;">
+                <div class="drill-header">
+                    <button class="drill-back-btn" id="drillBackBtn">
+                        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" stroke="#1890ff" stroke-width="1.5" fill="none"/></svg>
+                        返回话题列表
+                    </button>
+                    <h2 class="drill-title" id="drillTopicTitle">BUG与技术问题</h2>
+                    <span class="drill-volume" id="drillTopicVolume">共 1,247 条会话</span>
+                </div>
+
+                <!-- 话题洞察摘要 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">话题洞察摘要</h3>
+                    </div>
+                    <div class="drill-insight-grid">
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-fire">
+                                <svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2C6.5 5.5 4 7 4 10.5 4 13.5 6.2 16 9 16s5-2.5 5-5.5C14 7 11.5 5.5 9 2z" fill="#f5222d" opacity="0.15" stroke="#f5222d" stroke-width="1.2"/></svg>
+                            </div>
+                            <div class="insight-content">
+                                <div class="insight-label">热度指数</div>
+                                <div class="insight-value" style="color:#f5222d">8.6 / 10</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-warn">
+                                <svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 3L2 15h14L9 3z" fill="#fa8c16" opacity="0.15" stroke="#fa8c16" stroke-width="1.2"/><path d="M9 8v3M9 12.5v.5" stroke="#fa8c16" stroke-width="1.3"/></svg>
+                            </div>
+                            <div class="insight-content">
+                                <div class="insight-label">负面率</div>
+                                <div class="insight-value" style="color:#fa8c16">62%</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-trend">
+                                <svg width="18" height="18" viewBox="0 0 18 18"><polyline points="2,14 6,8 10,10 16,3" stroke="#1890ff" stroke-width="1.5" fill="none"/><polygon points="14,2 16,3 15,5" fill="#1890ff"/></svg>
+                            </div>
+                            <div class="insight-content">
+                                <div class="insight-label">周环比变化</div>
+                                <div class="insight-value" style="color:#1890ff">↑ +23.5%</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon insight-icon-source">
+                                <svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="4" width="14" height="10" rx="2" stroke="#52c41a" fill="none" stroke-width="1.2"/><path d="M6 1v3M12 1v3" stroke="#52c41a" stroke-width="1.2"/></svg>
+                            </div>
+                            <div class="insight-content">
+                                <div class="insight-label">主要来源</div>
+                                <div class="insight-value" style="color:#52c41a;font-size:14px">客服会话 68%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="drill-ai-summary">
+                        <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="#722ed1" fill="none" stroke-width="1.2"/><path d="M6 8l1.5 1.5L10 6.5" stroke="#722ed1" stroke-width="1.2" fill="none"/></svg>
+                        <span><b>AI分析：</b>本周"BUG与技术问题"声量显著上升（+23.5%），主要集中在"登录闪退"子话题（占42%），与1月14日版本更新强相关。高活跃高付费用户投诉占比偏高（38%），建议优先排查新版本兼容性问题。</span>
+                    </div>
+                </div>
+
+                <!-- 下钻会话明细表 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">会话明细</h3>
+                        <div class="card-actions">
+                            <div class="search-box">
+                                <input type="text" placeholder="搜索会话内容" id="drillSearchInput">
+                                <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4.5" stroke="#bbb" fill="none" stroke-width="1.2"/><path d="M10 10l3 3" stroke="#bbb" stroke-width="1.2"/></svg>
+                            </div>
+                            <button class="btn-export" style="padding:5px 12px;font-size:12px">导出</button>
+                        </div>
+                    </div>
+                    <div class="table-container" style="border:none;border-radius:0;">
+                        <table class="data-table drill-session-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:120px">会话ID</th>
+                                    <th style="min-width:300px">用户反馈内容</th>
+                                    <th style="width:90px">情感倾向</th>
+                                    <th style="width:100px">子话题</th>
+                                    <th style="width:90px">来源渠道</th>
+                                    <th style="width:120px">时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="session-id">S20260115-001</span></td>
+                                    <td>
+                                        <div class="drill-msg-text">更新完游戏之后一直<mark>闪退</mark>，重装了也没用，手机是最新版本的系统，之前一直好好的</div>
+                                    </td>
+                                    <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                    <td><span class="topic-sub-tag">登录闪退</span></td>
+                                    <td><span class="channel-tag channel-cs">客服会话</span></td>
+                                    <td>2026-01-15<br><span class="time-sub">16:42:33</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="session-id">S20260115-002</span></td>
+                                    <td>
+                                        <div class="drill-msg-text">每次打排位到关键时刻就<mark>卡顿</mark>，直接<mark>掉帧</mark>到个位数，输了比赛全是这个<mark>BUG</mark>的锅</div>
+                                    </td>
+                                    <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                    <td><span class="topic-sub-tag">卡顿掉帧</span></td>
+                                    <td><span class="channel-tag channel-community">社区发言</span></td>
+                                    <td>2026-01-15<br><span class="time-sub">14:18:07</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="session-id">S20260115-003</span></td>
+                                    <td>
+                                        <div class="drill-msg-text">新版本<mark>安装</mark>一直卡在95%，试了好几次了，清了缓存也<mark>失败</mark></div>
+                                    </td>
+                                    <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                    <td><span class="topic-sub-tag">安装失败</span></td>
+                                    <td><span class="channel-tag channel-cs">客服会话</span></td>
+                                    <td>2026-01-15<br><span class="time-sub">11:05:21</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="session-id">S20260114-012</span></td>
+                                    <td>
+                                        <div class="drill-msg-text">更新后<mark>闪退</mark>问题已经修复了，现在运行流畅多了，点赞开发团队效率</div>
+                                    </td>
+                                    <td><span class="sentiment-tag sentiment-positive">正面</span></td>
+                                    <td><span class="topic-sub-tag">登录闪退</span></td>
+                                    <td><span class="channel-tag channel-community">社区发言</span></td>
+                                    <td>2026-01-14<br><span class="time-sub">22:30:15</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="session-id">S20260114-008</span></td>
+                                    <td>
+                                        <div class="drill-msg-text">iPad Air5上面游戏<mark>卡顿</mark>特别严重，温度也特别高，是不是新版本的渲染有<mark>BUG</mark></div>
+                                    </td>
+                                    <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                    <td><span class="topic-sub-tag">卡顿掉帧</span></td>
+                                    <td><span class="channel-tag channel-store">应用商店</span></td>
+                                    <td>2026-01-14<br><span class="time-sub">19:47:52</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="session-id">S20260114-005</span></td>
+                                    <td>
+                                        <div class="drill-msg-text">这个<mark>BUG</mark>反馈了好几次了都没人处理，游戏进不去已经三天了，严重影响体验</div>
+                                    </td>
+                                    <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                    <td><span class="topic-sub-tag">登录闪退</span></td>
+                                    <td><span class="channel-tag channel-cs">客服会话</span></td>
+                                    <td>2026-01-14<br><span class="time-sub">15:22:41</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- 下钻会话分页 -->
+                    <div class="pagination" style="padding:12px 0">
+                        <span class="page-info">共 1,247 条会话，每页 20 条</span>
+                        <div class="page-btns">
+                            <button class="page-btn" disabled>&lt;</button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <span class="page-ellipsis">...</span>
+                            <button class="page-btn">63</button>
+                            <button class="page-btn">&gt;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== -->
+            <!-- 模块：词云 -->
+            <!-- ==================== -->
+            <div class="tab-panel" id="panel-wordcloud">
+                <!-- 标题 + 筛选栏 -->
+                <div class="wc-top-bar">
+                    <div class="wc-top-title">🔥 分层级词云分析</div>
+                    <div class="wc-top-filters">
+                        <div class="wc-select" id="wcCategory1">
+                            <div class="wc-select-trigger" data-value="all">
+                                <span>一级分类</span>
+                                <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+                            </div>
+                            <div class="wc-select-panel">
+                                <div class="wc-select-item active" data-value="all">全部</div>
+                                <div class="wc-select-item" data-value="bug">BUG与技术问题</div>
+                                <div class="wc-select-item" data-value="payment">充值支付问题</div>
+                                <div class="wc-select-item" data-value="gacha">抽卡概率吐槽</div>
+                                <div class="wc-select-item" data-value="match">匹配机制不公</div>
+                                <div class="wc-select-item" data-value="story">剧情讨论</div>
+                                <div class="wc-select-item" data-value="service">客服服务评价</div>
+                                <div class="wc-select-item" data-value="update">新版本更新反馈</div>
+                                <div class="wc-select-item" data-value="social">社交功能需求</div>
+                            </div>
+                        </div>
+                        <div class="wc-select" id="wcContentType">
+                            <div class="wc-select-trigger" data-value="all">
+                                <span>全部类别</span>
+                                <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="#8c8c8c" stroke-width="1.2" fill="none"/></svg>
+                            </div>
+                            <div class="wc-select-panel">
+                                <div class="wc-select-item active" data-value="all">全部类别</div>
+                                <div class="wc-select-item" data-value="game_exp">游戏体验问题</div>
+                                <div class="wc-select-item" data-value="consume">消费活动</div>
+                                <div class="wc-select-item" data-value="emotion_expr">情感表达</div>
+                                <div class="wc-select-item" data-value="feature_req">功能建议</div>
+                                <div class="wc-select-item" data-value="social_interact">社交互动</div>
+                                <div class="wc-select-item" data-value="comp_compare">竞品对比</div>
+                            </div>
+                        </div>
+                        <button class="wc-refresh-btn" id="wcRefreshBtn">
+                            <svg width="14" height="14" viewBox="0 0 14 14"><path d="M12.5 7A5.5 5.5 0 1 1 7 1.5M12.5 1.5v5.5H7" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            刷新
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 主体：左词云 + 右信息面板 -->
+                <div class="wc-main-layout">
+                    <!-- 左侧词云区 -->
+                    <div class="wc-left-area">
+                        <div class="wc-canvas-wrap" id="wcCanvasWrap">
+                            <canvas id="wordCloudCanvas"></canvas>
+                            <!-- Hover Tooltip -->
+                            <div class="wc-tooltip" id="wcTooltip" style="display:none;">
+                                <div class="wc-tooltip-word" id="wcTooltipWord"></div>
+                                <div class="wc-tooltip-row"><span class="wc-tooltip-label">提及次数:</span><span class="wc-tooltip-value" id="wcTooltipCount"></span></div>
+                                <div class="wc-tooltip-row">
+                                    <span class="wc-tooltip-label">情感倾向:</span>
+                                    <span class="wc-tooltip-value" id="wcTooltipSentiment"></span>
+                                </div>
+                                <div class="wc-tooltip-hint">点击查看详情</div>
+                            </div>
+                        </div>
+                        <!-- 底部面包屑 + 操作按钮 -->
+                        <div class="wc-bottom-bar">
+                            <div class="wc-breadcrumb" id="wcBreadcrumb">
+                                <span class="wc-bc-item wc-bc-link" data-level="root">全部</span>
+                                <span class="wc-bc-sep">/</span>
+                                <span class="wc-bc-item wc-bc-current" id="wcBcCurrent">游戏内容</span>
+                            </div>
+                            <div class="wc-bottom-actions">
+                                <button class="wc-action-btn" id="wcDrillDownBtn">下钻分析</button>
+                                <button class="wc-action-btn wc-action-btn-outline" id="wcDrillUpBtn">返回上级</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 右侧信息面板 -->
+                    <div class="wc-right-panel">
+                        <!-- 热词排行 -->
+                        <div class="wc-hotword-list" id="wcHotwordList">
+                            <!-- JS 动态渲染 -->
+                        </div>
+                        <!-- 分析小结 -->
+                        <div class="wc-summary-section">
+                            <div class="wc-summary-title">📝 分析小结</div>
+                            <div class="wc-summary-text" id="wcSummaryText">
+                                当前分析显示，用户对游戏内容的关注主要集中在充值支付、新活动奖励和游戏体验三个方面。充值相关问题呈上升趋势，需要重点关注。
+                            </div>
+                            <div class="wc-summary-tags" id="wcSummaryTags">
+                                <div class="wc-summary-tag wc-tag-risk"><span class="wc-tag-label">风险</span>充值失败问题激增45%，主要影响iOS用户</div>
+                                <div class="wc-summary-tag wc-tag-opportunity"><span class="wc-tag-label">机会</span>新活动获得积极反馈，可扩大宣传</div>
+                                <div class="wc-summary-tag wc-tag-advice"><span class="wc-tag-label">建议</span>游戏卡顿问题有所改善，继续优化</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 点击关键词后的会话列表（下钻） -->
+                <div class="wc-drill-panel card" id="wcDrillPanel" style="display:none;">
+                    <div class="card-header">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <button class="drill-back-btn" id="wcDrillBack">
+                                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M8 2L4 6l4 4" stroke="#1890ff" stroke-width="1.5" fill="none"/></svg>
+                                返回词云
+                            </button>
+                            <div class="card-title">关键词「<span id="wcDrillKeyword"></span>」相关会话</div>
+                            <div class="card-subtitle" id="wcDrillCount"></div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="wcDrillTable">
+                            <thead>
+                                <tr>
+                                    <th style="width:120px">会话ID</th>
+                                    <th style="min-width:300px">会话摘要</th>
+                                    <th style="width:80px">情感</th>
+                                    <th style="width:100px">来源渠道</th>
+                                    <th style="width:120px">时间</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wcDrillBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== -->
+            <!-- 模块一：高价值建议识别 -->
+            <!-- ==================== -->
+            <div class="tab-panel" id="panel-suggestions">
+                <!-- 统计概览 -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-label">建议总数</div>
+                        <div class="stat-number">1,284</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">高价值建议</div>
+                        <div class="stat-number highlight-blue">326</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">平均评分</div>
+                        <div class="stat-number highlight-orange">76.8</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">涉及竞品</div>
+                        <div class="stat-number highlight-green">47</div>
+                    </div>
+                </div>
+
+                <!-- 评分模型说明 -->
+                <div class="model-info-bar">
+                    <div class="model-info-left">
+                        <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" stroke="#1890ff" fill="none" stroke-width="1.2"/><text x="6.5" y="12" fill="#1890ff" font-size="11" font-weight="bold">i</text></svg>
+                        <span>建议评分模型：综合 <b>文本特征</b>（长度、关键词、句式结构）+ <b>互动特征</b>（点赞/回复）+ <b>用户特征</b>（活跃度/付费等级）自动打分</span>
+                    </div>
+                    <button class="btn-link" onclick="document.getElementById('modelConfigModal').style.display='flex'">评分规则配置</button>
+                </div>
+
+                <!-- 筛选/工具栏 -->
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-export">导出</button>
+                        <div class="filter-dropdown">
+                            <span>评分阈值</span>
+                            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="#999" stroke-width="1.2" fill="none"/></svg>
+                            <div class="dropdown-menu" id="scoreFilterMenu">
+                                <div class="dropdown-item" data-score="0">全部</div>
+                                <div class="dropdown-item active" data-score="60">≥ 60分</div>
+                                <div class="dropdown-item" data-score="80">≥ 80分（高价值）</div>
+                                <div class="dropdown-item" data-score="90">≥ 90分（极高价值）</div>
+                            </div>
+                        </div>
+                        <div class="filter-dropdown">
+                            <span>来源渠道</span>
+                            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="#999" stroke-width="1.2" fill="none"/></svg>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-item active">全部渠道</div>
+                                <div class="dropdown-item">客服会话</div>
+                                <div class="dropdown-item">社区发言</div>
+                                <div class="dropdown-item">应用商店</div>
+                            </div>
+                        </div>
+                        <div class="filter-dropdown">
+                            <span>情感倾向</span>
+                            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="#999" stroke-width="1.2" fill="none"/></svg>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-item active">全部</div>
+                                <div class="dropdown-item">正面</div>
+                                <div class="dropdown-item">中性</div>
+                                <div class="dropdown-item">负面</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="sort-group">
+                            <span class="sort-label">排序：</span>
+                            <span class="sort-btn active" data-sort="score">评分</span>
+                            <span class="sort-btn" data-sort="time">时间</span>
+                            <span class="sort-btn" data-sort="channel">渠道</span>
+                        </div>
+                        <div class="search-box">
+                            <input type="text" placeholder="搜索建议内容或关键词">
+                            <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4.5" stroke="#bbb" fill="none" stroke-width="1.2"/><path d="M10 10l3 3" stroke="#bbb" stroke-width="1.2"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 建议列表表格 -->
+                <div class="table-container">
+                    <table class="data-table suggestion-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px"><input type="checkbox" id="checkAll"></th>
+                                <th class="sortable" data-sort="summary" style="min-width:280px">建议摘要</th>
+                                <th class="sortable" data-sort="time" style="width:120px">提出时间 <span class="sort-arrow">↓</span></th>
+                                <th style="width:100px">来源渠道</th>
+                                <th class="sortable" data-sort="score" style="width:100px">建议评分 <span class="sort-arrow active-sort">↓</span></th>
+                                <th style="width:120px">关联话题</th>
+                                <th style="width:90px">情感倾向</th>
+                                <th style="width:80px">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="suggestion-row" data-id="1">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <div class="suggestion-summary">
+                                        <span class="kw-highlight">建议</span>增加副本<span class="kw-highlight">扫荡</span>功能，每天日常任务太多浪费时间，<span class="kw-highlight">如果</span>能一键完成<span class="kw-highlight">就</span>好了，隔壁XX游戏就有这个功能
+                                    </div>
+                                    <div class="suggestion-meta">
+                                        <span class="meta-tag meta-length">52字</span>
+                                        <span class="meta-tag meta-keyword">关键词×3</span>
+                                        <span class="meta-tag meta-struct">逻辑句式</span>
+                                        <span class="meta-tag meta-compete">涉及竞品</span>
+                                    </div>
+                                </td>
+                                <td>2026-01-15<br><span class="time-sub">14:23:08</span></td>
+                                <td><span class="channel-tag channel-cs">客服会话</span></td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-bar-wrap"><div class="score-bar" style="width:92%"></div></div>
+                                        <span class="score-num score-high">92</span>
+                                    </div>
+                                </td>
+                                <td><span class="topic-tag">日常体验</span><span class="topic-tag">副本系统</span></td>
+                                <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                <td><a href="#" class="action-link link-blue detail-btn" data-id="1">查看详情</a></td>
+                            </tr>
+                            <tr class="suggestion-row" data-id="2">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <div class="suggestion-summary">
+                                        <span class="kw-highlight">希望</span>能<span class="kw-highlight">优化</span>一下匹配机制，段位差距太大的不要匹配到一起，严重影响游戏体验
+                                    </div>
+                                    <div class="suggestion-meta">
+                                        <span class="meta-tag meta-length">40字</span>
+                                        <span class="meta-tag meta-keyword">关键词×2</span>
+                                        <span class="meta-tag meta-like">点赞 128</span>
+                                        <span class="meta-tag meta-reply">回复 34</span>
+                                    </div>
+                                </td>
+                                <td>2026-01-15<br><span class="time-sub">10:45:22</span></td>
+                                <td><span class="channel-tag channel-community">社区发言</span></td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-bar-wrap"><div class="score-bar" style="width:89%"></div></div>
+                                        <span class="score-num score-high">89</span>
+                                    </div>
+                                </td>
+                                <td><span class="topic-tag">匹配机制</span><span class="topic-tag">公平性</span></td>
+                                <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                <td><a href="#" class="action-link link-blue detail-btn" data-id="2">查看详情</a></td>
+                            </tr>
+                            <tr class="suggestion-row" data-id="3">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <div class="suggestion-summary">
+                                        <span class="kw-highlight">建议</span>把铭文系统<span class="kw-highlight">改进</span>一下，<span class="kw-highlight">如果</span>能像农药那样所有铭文免费<span class="kw-highlight">就</span>更公平了，<span class="kw-highlight">因为</span>新手根本没铭文打不过老玩家
+                                    </div>
+                                    <div class="suggestion-meta">
+                                        <span class="meta-tag meta-length">58字</span>
+                                        <span class="meta-tag meta-keyword">关键词×4</span>
+                                        <span class="meta-tag meta-struct">逻辑句式</span>
+                                        <span class="meta-tag meta-compete">涉及竞品</span>
+                                    </div>
+                                </td>
+                                <td>2026-01-14<br><span class="time-sub">22:11:05</span></td>
+                                <td><span class="channel-tag channel-cs">客服会话</span></td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-bar-wrap"><div class="score-bar" style="width:87%"></div></div>
+                                        <span class="score-num score-high">87</span>
+                                    </div>
+                                </td>
+                                <td><span class="topic-tag">铭文系统</span><span class="topic-tag">新手体验</span></td>
+                                <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                <td><a href="#" class="action-link link-blue detail-btn" data-id="3">查看详情</a></td>
+                            </tr>
+                            <tr class="suggestion-row" data-id="4">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <div class="suggestion-summary">
+                                        新出的自动战斗功能真的很好用，<span class="kw-highlight">建议</span>再<span class="kw-highlight">优化</span>一下AI的走位逻辑，有时候会卡在墙角
+                                    </div>
+                                    <div class="suggestion-meta">
+                                        <span class="meta-tag meta-length">44字</span>
+                                        <span class="meta-tag meta-keyword">关键词×2</span>
+                                        <span class="meta-tag meta-like">点赞 256</span>
+                                        <span class="meta-tag meta-reply">回复 67</span>
+                                    </div>
+                                </td>
+                                <td>2026-01-14<br><span class="time-sub">18:37:41</span></td>
+                                <td><span class="channel-tag channel-community">社区发言</span></td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-bar-wrap"><div class="score-bar" style="width:85%"></div></div>
+                                        <span class="score-num score-high">85</span>
+                                    </div>
+                                </td>
+                                <td><span class="topic-tag">自动战斗</span><span class="topic-tag">AI优化</span></td>
+                                <td><span class="sentiment-tag sentiment-positive">正面</span></td>
+                                <td><a href="#" class="action-link link-blue detail-btn" data-id="4">查看详情</a></td>
+                            </tr>
+                            <tr class="suggestion-row" data-id="5">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <div class="suggestion-summary">
+                                        <span class="kw-highlight">能不能</span>加一个好友对战功能，想和朋友1v1但是只能排位遇到，<span class="kw-highlight">希望</span>能开放自定义房间
+                                    </div>
+                                    <div class="suggestion-meta">
+                                        <span class="meta-tag meta-length">42字</span>
+                                        <span class="meta-tag meta-keyword">关键词×2</span>
+                                    </div>
+                                </td>
+                                <td>2026-01-14<br><span class="time-sub">15:20:33</span></td>
+                                <td><span class="channel-tag channel-store">应用商店</span></td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-bar-wrap"><div class="score-bar" style="width:78%"></div></div>
+                                        <span class="score-num score-medium">78</span>
+                                    </div>
+                                </td>
+                                <td><span class="topic-tag">社交功能</span><span class="topic-tag">对战模式</span></td>
+                                <td><span class="sentiment-tag sentiment-neutral">中性</span></td>
+                                <td><a href="#" class="action-link link-blue detail-btn" data-id="5">查看详情</a></td>
+                            </tr>
+                            <tr class="suggestion-row" data-id="6">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <div class="suggestion-summary">
+                                        充值界面太复杂了，<span class="kw-highlight">建议</span><span class="kw-highlight">优化</span>一下支付流程，每次都要跳转好几个页面才能完成
+                                    </div>
+                                    <div class="suggestion-meta">
+                                        <span class="meta-tag meta-length">38字</span>
+                                        <span class="meta-tag meta-keyword">关键词×2</span>
+                                    </div>
+                                </td>
+                                <td>2026-01-13<br><span class="time-sub">20:05:17</span></td>
+                                <td><span class="channel-tag channel-cs">客服会话</span></td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-bar-wrap"><div class="score-bar" style="width:74%"></div></div>
+                                        <span class="score-num score-medium">74</span>
+                                    </div>
+                                </td>
+                                <td><span class="topic-tag">支付体验</span><span class="topic-tag">UI优化</span></td>
+                                <td><span class="sentiment-tag sentiment-negative">负面</span></td>
+                                <td><a href="#" class="action-link link-blue detail-btn" data-id="6">查看详情</a></td>
+                            </tr>
+                            <tr class="suggestion-row" data-id="7">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <div class="suggestion-summary">
+                                        <span class="kw-highlight">希望</span>能出更多合作联动皮肤，上次那个联动活动做得挺好的
+                                    </div>
+                                    <div class="suggestion-meta">
+                                        <span class="meta-tag meta-length">30字</span>
+                                        <span class="meta-tag meta-keyword">关键词×1</span>
+                                        <span class="meta-tag meta-like">点赞 89</span>
+                                    </div>
+                                </td>
+                                <td>2026-01-13<br><span class="time-sub">16:42:09</span></td>
+                                <td><span class="channel-tag channel-community">社区发言</span></td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-bar-wrap"><div class="score-bar" style="width:68%"></div></div>
+                                        <span class="score-num score-medium">68</span>
+                                    </div>
+                                </td>
+                                <td><span class="topic-tag">皮肤活动</span><span class="topic-tag">联动</span></td>
+                                <td><span class="sentiment-tag sentiment-positive">正面</span></td>
+                                <td><a href="#" class="action-link link-blue detail-btn" data-id="7">查看详情</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination">
+                    <span class="page-info">共 326 条，每页 20 条</span>
+                    <div class="page-btns">
+                        <button class="page-btn" disabled>&lt;</button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <span class="page-ellipsis">...</span>
+                        <button class="page-btn">17</button>
+                        <button class="page-btn">&gt;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== -->
+            <!-- 模块二：竞品映射分析 -->
+            <!-- ==================== -->
+            <div class="tab-panel" id="panel-competitors">
+                <!-- 竞品 Top3 统计 -->
+                <div class="section-header">
+                    <h2 class="section-title" style="margin-bottom:0">竞品提及统计</h2>
+                    <button class="btn-link" onclick="document.getElementById('competitorConfigModal').style.display='flex'">竞品库配置</button>
+                </div>
+                <div class="stats-row" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="stat-card competitor-stat">
+                        <div class="stat-card-header">
+                            <span class="competitor-rank rank-1">1</span>
+                            <span class="stat-label">王者荣耀（农药）</span>
+                        </div>
+                        <div class="stat-number highlight-blue">186</div>
+                        <div class="stat-desc">次提及 · 主要对比: 铭文系统、匹配机制、皮肤价格</div>
+                    </div>
+                    <div class="stat-card competitor-stat">
+                        <div class="stat-card-header">
+                            <span class="competitor-rank rank-2">2</span>
+                            <span class="stat-label">原神</span>
+                        </div>
+                        <div class="stat-number highlight-orange">124</div>
+                        <div class="stat-desc">次提及 · 主要对比: 树脂系统、开放世界、抽卡机制</div>
+                    </div>
+                    <div class="stat-card competitor-stat">
+                        <div class="stat-card-header">
+                            <span class="competitor-rank rank-3">3</span>
+                            <span class="stat-label">LOL手游</span>
+                        </div>
+                        <div class="stat-number highlight-green">89</div>
+                        <div class="stat-desc">次提及 · 主要对比: 操作手感、英雄平衡、排位机制</div>
+                    </div>
+                </div>
+
+                <!-- 功能对比热力图 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">竞品功能对比热力图</h3>
+                        <span class="card-subtitle">用户最常对比的功能点 Top 排名</span>
+                    </div>
+                    <div class="heatmap-container">
+                        <table class="heatmap-table">
+                            <thead>
+                                <tr>
+                                    <th>功能点</th>
+                                    <th>王者荣耀</th>
+                                    <th>原神</th>
+                                    <th>LOL手游</th>
+                                    <th>和平精英</th>
+                                    <th>本产品现状</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="func-name">扫荡/快速通关</td>
+                                    <td><span class="heat-cell heat-high">高频 (42)</span></td>
+                                    <td><span class="heat-cell heat-high">高频 (38)</span></td>
+                                    <td><span class="heat-cell heat-low">低频 (5)</span></td>
+                                    <td><span class="heat-cell heat-medium">中频 (12)</span></td>
+                                    <td><span class="heat-cell heat-none">暂无此功能</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="func-name">铭文/装备免费</td>
+                                    <td><span class="heat-cell heat-high">高频 (56)</span></td>
+                                    <td><span class="heat-cell heat-low">低频 (3)</span></td>
+                                    <td><span class="heat-cell heat-medium">中频 (18)</span></td>
+                                    <td><span class="heat-cell heat-low">低频 (2)</span></td>
+                                    <td><span class="heat-cell heat-gap">部分付费</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="func-name">匹配公平性</td>
+                                    <td><span class="heat-cell heat-medium">中频 (24)</span></td>
+                                    <td><span class="heat-cell heat-low">低频 (4)</span></td>
+                                    <td><span class="heat-cell heat-high">高频 (35)</span></td>
+                                    <td><span class="heat-cell heat-medium">中频 (15)</span></td>
+                                    <td><span class="heat-cell heat-gap">存在差距</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="func-name">自定义房间</td>
+                                    <td><span class="heat-cell heat-medium">中频 (19)</span></td>
+                                    <td><span class="heat-cell heat-low">低频 (2)</span></td>
+                                    <td><span class="heat-cell heat-medium">中频 (22)</span></td>
+                                    <td><span class="heat-cell heat-high">高频 (31)</span></td>
+                                    <td><span class="heat-cell heat-gap">功能有限</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="func-name">抽卡/保底机制</td>
+                                    <td><span class="heat-cell heat-low">低频 (8)</span></td>
+                                    <td><span class="heat-cell heat-high">高频 (48)</span></td>
+                                    <td><span class="heat-cell heat-low">低频 (6)</span></td>
+                                    <td><span class="heat-cell heat-medium">中频 (14)</span></td>
+                                    <td><span class="heat-cell heat-none">无保底</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 竞品标记消息列表 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">竞品相关消息</h3>
+                        <div class="card-actions">
+                            <div class="filter-dropdown">
+                                <span>全部竞品</span>
+                                <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="#999" stroke-width="1.2" fill="none"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="competitor-messages">
+                        <div class="comp-msg-item">
+                            <div class="comp-msg-content">
+                                <div class="comp-msg-text">"隔壁<mark>王者荣耀</mark>的<mark>扫荡功能</mark>真方便，我们为什么不加？每天日常任务搞得跟上班一样累"</div>
+                                <div class="comp-msg-meta">
+                                    <span class="meta-time">2026-01-15 14:23:08</span>
+                                    <span class="channel-tag channel-cs">客服会话</span>
+                                    <span class="sentiment-tag sentiment-negative">负面</span>
+                                </div>
+                            </div>
+                            <div class="comp-msg-analysis">
+                                <div class="analysis-row">
+                                    <span class="analysis-label">竞品：</span>
+                                    <span class="comp-name-tag">王者荣耀</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">功能：</span>
+                                    <span>扫荡/快速通关</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">本产品：</span>
+                                    <span class="status-none">无扫荡功能</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">差异：</span>
+                                    <span class="gap-text">玩家期望减负</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comp-msg-item">
+                            <div class="comp-msg-content">
+                                <div class="comp-msg-text">"<mark>原神</mark>的<mark>树脂系统</mark>可以存满160个还能买脆弱树脂，我们体力上限太低了，根本不够用"</div>
+                                <div class="comp-msg-meta">
+                                    <span class="meta-time">2026-01-15 09:17:33</span>
+                                    <span class="channel-tag channel-community">社区发言</span>
+                                    <span class="sentiment-tag sentiment-negative">负面</span>
+                                </div>
+                            </div>
+                            <div class="comp-msg-analysis">
+                                <div class="analysis-row">
+                                    <span class="analysis-label">竞品：</span>
+                                    <span class="comp-name-tag tag-genshin">原神</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">功能：</span>
+                                    <span>体力/资源存储上限</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">本产品：</span>
+                                    <span class="status-none">体力上限 120</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">差异：</span>
+                                    <span class="gap-text">资源上限偏低</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comp-msg-item">
+                            <div class="comp-msg-content">
+                                <div class="comp-msg-text">"<mark>农药</mark>铭文现在全免费了，我们这还要花钱买，新手根本打不过，太不公平了"</div>
+                                <div class="comp-msg-meta">
+                                    <span class="meta-time">2026-01-14 22:11:05</span>
+                                    <span class="channel-tag channel-cs">客服会话</span>
+                                    <span class="sentiment-tag sentiment-negative">负面</span>
+                                </div>
+                            </div>
+                            <div class="comp-msg-analysis">
+                                <div class="analysis-row">
+                                    <span class="analysis-label">竞品：</span>
+                                    <span class="comp-name-tag">王者荣耀</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">功能：</span>
+                                    <span>铭文系统免费化</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">本产品：</span>
+                                    <span class="status-none">铭文需付费</span>
+                                </div>
+                                <div class="analysis-row">
+                                    <span class="analysis-label">差异：</span>
+                                    <span class="gap-text">新手公平性差距</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ==================== -->
+            <!-- 模块四：用户情绪分析 -->
+            <!-- ==================== -->
+            <div class="tab-panel" id="panel-emotion">
+                <!-- 顶部统计概览 -->
+                <div class="stats-row" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="stat-card">
+                        <div class="stat-label">分析会话总数</div>
+                        <div class="stat-number">6,847</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">正向情绪占比</div>
+                        <div class="stat-number highlight-green">32.4%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">负向情绪占比</div>
+                        <div class="stat-number highlight-red">41.8%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">中性情绪占比</div>
+                        <div class="stat-number" style="color:#8c8c8c">25.8%</div>
+                    </div>
+                </div>
+
+                <!-- 情感仪表盘 + 情感分布 -->
+                <div class="emotion-dashboard-row">
+                    <!-- 情感仪表盘 -->
+                    <div class="card emotion-gauge-card">
+                        <div class="card-header">
+                            <h3 class="card-title">情感仪表盘</h3>
+                            <span class="card-subtitle">当前周期平均情感得分</span>
+                        </div>
+                        <div class="emotion-gauge-body">
+                            <div class="gauge-canvas-wrap">
+                                <canvas id="emotionGaugeCanvas" width="260" height="180"></canvas>
+                                <div class="gauge-score-overlay">
+                                    <div class="gauge-score-num">7.2</div>
+                                    <div class="gauge-score-label">/ 10 分</div>
+                                </div>
+                            </div>
+                            <div class="gauge-trend-row">
+                                <div class="gauge-trend-item">
+                                    <span class="gauge-trend-label">环比上周</span>
+                                    <span class="gauge-trend-value trend-up-text">↑ +0.8分</span>
+                                </div>
+                                <div class="gauge-trend-item">
+                                    <span class="gauge-trend-label">变化趋势</span>
+                                    <span class="gauge-trend-value trend-up-text">↑ +23.5%</span>
+                                </div>
+                            </div>
+                            <div class="gauge-score-desc">
+                                <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" stroke="#722ed1" fill="none" stroke-width="1.1"/><path d="M5.5 7l1.5 1.5L9.5 5.5" stroke="#722ed1" stroke-width="1.1" fill="none"/></svg>
+                                <span>评分映射：强烈不满=1分，不满=3分，中性=5分，满意=8分，非常满意=10分</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 情感分布环形图 -->
+                    <div class="card emotion-distribution-card">
+                        <div class="card-header">
+                            <h3 class="card-title">情感分布</h3>
+                            <span class="card-subtitle">不同情绪类型占比</span>
+                        </div>
+                        <div class="emotion-distribution-body">
+                            <div class="donut-canvas-wrap">
+                                <canvas id="emotionDonutCanvas" width="220" height="220"></canvas>
+                                <div class="donut-center-label">
+                                    <div class="donut-center-num">6,847</div>
+                                    <div class="donut-center-text">总会话</div>
+                                </div>
+                            </div>
+                            <div class="donut-legend">
+                                <div class="donut-legend-item">
+                                    <span class="donut-legend-dot" style="background:#f5222d"></span>
+                                    <span class="donut-legend-label">负向情绪</span>
+                                    <span class="donut-legend-value" style="color:#f5222d">41.8%</span>
+                                    <span class="donut-legend-count">2,862</span>
+                                </div>
+                                <div class="donut-legend-item">
+                                    <span class="donut-legend-dot" style="background:#52c41a"></span>
+                                    <span class="donut-legend-label">正向情绪</span>
+                                    <span class="donut-legend-value" style="color:#52c41a">32.4%</span>
+                                    <span class="donut-legend-count">2,218</span>
+                                </div>
+                                <div class="donut-legend-item">
+                                    <span class="donut-legend-dot" style="background:#d9d9d9"></span>
+                                    <span class="donut-legend-label">中性情绪</span>
+                                    <span class="donut-legend-value" style="color:#8c8c8c">25.8%</span>
+                                    <span class="donut-legend-count">1,767</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 情感趋势图 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">情感趋势图</h3>
+                        <span class="card-subtitle">情感得分随时间变化趋势（按天）</span>
+                    </div>
+                    <div class="emotion-trend-body">
+                        <canvas id="emotionTrendCanvas" width="900" height="300"></canvas>
+                    </div>
+                    <div class="emotion-trend-legend">
+                        <div class="trend-legend-item">
+                            <span class="trend-legend-line" style="background:#1890ff"></span>
+                            <span>平均情感得分</span>
+                        </div>
+                        <div class="trend-legend-item">
+                            <span class="trend-legend-line" style="background:#f5222d"></span>
+                            <span>负向情绪占比</span>
+                        </div>
+                        <div class="trend-legend-item">
+                            <span class="trend-legend-line" style="background:#52c41a"></span>
+                            <span>正向情绪占比</span>
+                        </div>
+                    </div>
+                    <!-- 关键节点标注 -->
+                    <div class="emotion-trend-annotations">
+                        <div class="trend-annotation">
+                            <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" stroke="#f5222d" fill="none" stroke-width="1.2"/><path d="M7 4v3M7 9v.5" stroke="#f5222d" stroke-width="1.3"/></svg>
+                            <span><b>3月14日</b> - 版本更新后负面情绪激增（BUG集中爆发），情感得分降至5.1</span>
+                        </div>
+                        <div class="trend-annotation">
+                            <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" stroke="#52c41a" fill="none" stroke-width="1.2"/><path d="M5 7l1.5 1.5L9 5.5" stroke="#52c41a" stroke-width="1.2" fill="none"/></svg>
+                            <span><b>3月17日</b> - 热修复补丁发布后情绪快速回升，得分恢复至7.8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 负向情绪用户安抚（后续迭代） -->
+                <div class="card emotion-soothe-card">
+                    <div class="card-header">
+                        <h3 class="card-title">负向情绪用户安抚</h3>
+                        <span class="card-subtitle-tag">后续迭代</span>
+                    </div>
+                    <div class="emotion-soothe-body">
+                        <div class="soothe-placeholder">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <circle cx="24" cy="24" r="22" stroke="#d9d9d9" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                <path d="M17 28c1.5 3 4 5 7 5s5.5-2 7-5" stroke="#d9d9d9" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                                <circle cx="18" cy="20" r="2" fill="#d9d9d9"/>
+                                <circle cx="30" cy="20" r="2" fill="#d9d9d9"/>
+                            </svg>
+                            <div class="soothe-placeholder-text">
+                                <h4>功能规划中</h4>
+                                <p>针对负向情绪用户进行深度分析洞察，支持事后补救处理：</p>
+                            </div>
+                        </div>
+                        <div class="soothe-feature-list">
+                            <div class="soothe-feature-item">
+                                <div class="soothe-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="#fa8c16" fill="none" stroke-width="1.1"/><path d="M8 5v3M8 10v.5" stroke="#fa8c16" stroke-width="1.2"/></svg>
+                                </div>
+                                <div class="soothe-feature-info">
+                                    <div class="soothe-feature-title">负面情绪用户识别</div>
+                                    <div class="soothe-feature-desc">自动识别强烈不满用户（情感得分≤3），生成高危用户列表</div>
+                                </div>
+                            </div>
+                            <div class="soothe-feature-item">
+                                <div class="soothe-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3h10v8H6l-3 3V3z" stroke="#1890ff" fill="none" stroke-width="1.1"/><path d="M6 6h4M6 8.5h3" stroke="#1890ff" stroke-width="1"/></svg>
+                                </div>
+                                <div class="soothe-feature-info">
+                                    <div class="soothe-feature-title">智能安抚话术推荐</div>
+                                    <div class="soothe-feature-desc">根据用户情绪类型和问题类别，AI生成个性化安抚话术</div>
+                                </div>
+                            </div>
+                            <div class="soothe-feature-item">
+                                <div class="soothe-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2" stroke="#52c41a" fill="none" stroke-width="1.1"/><path d="M5 7l2 2 4-4" stroke="#52c41a" stroke-width="1.2" fill="none"/></svg>
+                                </div>
+                                <div class="soothe-feature-info">
+                                    <div class="soothe-feature-title">补救措施跟踪</div>
+                                    <div class="soothe-feature-desc">记录安抚/补偿操作，跟踪用户情绪变化，评估补救效果</div>
+                                </div>
+                            </div>
+                            <div class="soothe-feature-item">
+                                <div class="soothe-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="#722ed1" fill="none" stroke-width="1.1"/><path d="M8 5v6M5 8h6" stroke="#722ed1" stroke-width="1.1"/></svg>
+                                </div>
+                                <div class="soothe-feature-info">
+                                    <div class="soothe-feature-title">流失预警与干预</div>
+                                    <div class="soothe-feature-desc">结合用户画像和情绪趋势，预测流失风险并触发主动干预流程</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== -->
+    <!-- 建议详情侧滑面板 -->
+    <!-- ==================== -->
+    <div class="detail-overlay" id="detailOverlay"></div>
+    <div class="detail-panel" id="detailPanel">
+        <div class="detail-panel-header">
+            <h3>建议详情</h3>
+            <button class="close-btn" id="closeDetailBtn">&times;</button>
+        </div>
+        <div class="detail-panel-body">
+            <!-- 建议原文 -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2" stroke="#1890ff" fill="none" stroke-width="1.2"/><path d="M5 6h6M5 8h6M5 10h4" stroke="#1890ff" stroke-width="1"/></svg>
+                    建议原文
+                </div>
+                <div class="detail-original-text" id="detailOriginalText">
+                    <span class="kw-highlight">建议</span>增加副本<span class="kw-highlight">扫荡</span>功能，每天日常任务太多浪费时间，<span class="kw-highlight">如果</span>能一键完成<span class="kw-highlight">就</span>好了，隔壁XX游戏就有这个功能。我每天上班已经很累了，回来还要花一个小时做日常，真的受不了。
+                </div>
+            </div>
+
+            <!-- AI 摘要 -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="#722ed1" fill="none" stroke-width="1.2"/><path d="M6 8l1.5 1.5L10 6.5" stroke="#722ed1" stroke-width="1.2" fill="none"/></svg>
+                    AI 摘要
+                </div>
+                <div class="ai-summary-box" id="detailAISummary">
+                    建议增加副本扫荡以节省日常时间，参考竞品XX游戏的扫荡功能，核心诉求为"减负"。
+                </div>
+            </div>
+
+            <!-- 用户画像 -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="6" r="3" stroke="#1890ff" fill="none" stroke-width="1.2"/><path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke="#1890ff" fill="none" stroke-width="1.2"/></svg>
+                    用户画像
+                </div>
+                <div class="user-profile-grid" id="detailUserProfile">
+                    <div class="profile-item">
+                        <span class="profile-label">用户ID</span>
+                        <span class="profile-value">CFM_892745</span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">付费等级</span>
+                        <span class="profile-value"><span class="vip-tag vip-high">VIP 6</span></span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">活跃度</span>
+                        <span class="profile-value"><span class="active-tag active-high">高活跃</span> 日均2.3h</span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">游戏进度</span>
+                        <span class="profile-value">Lv.58 · 赛季钻石II</span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">注册时长</span>
+                        <span class="profile-value">486天</span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">累计消费</span>
+                        <span class="profile-value">¥2,340</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 关联问题 -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 4h8v8H4z" stroke="#fa8c16" fill="none" stroke-width="1.2"/><path d="M6 2v2M10 2v2M6 12v2M10 12v2M2 6h2M2 10h2M12 6h2M12 10h2" stroke="#fa8c16" stroke-width="1"/></svg>
+                    关联问题
+                </div>
+                <div class="related-issues" id="detailRelatedIssues">
+                    <a href="#" class="issue-link">
+                        <span class="issue-tag">日常体验</span>
+                        日常任务耗时过长，玩家流失风险
+                    </a>
+                    <a href="#" class="issue-link">
+                        <span class="issue-tag">副本系统</span>
+                        副本重复度高，缺乏快速通关手段
+                    </a>
+                </div>
+            </div>
+
+            <!-- 竞品对比 -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 12V6l4-4 4 4v6" stroke="#52c41a" fill="none" stroke-width="1.2"/><path d="M10 12V8l4-3v7" stroke="#52c41a" fill="none" stroke-width="1.2"/></svg>
+                    竞品对比
+                </div>
+                <div class="compete-compare-box" id="detailCompeteCompare">
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>对比维度</th>
+                                <th>竞品（XX游戏）</th>
+                                <th>本产品</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>扫荡功能</td>
+                                <td class="comp-has">有（一键扫荡，消耗体力）</td>
+                                <td class="comp-none">无</td>
+                            </tr>
+                            <tr>
+                                <td>日常耗时</td>
+                                <td class="comp-has">约15分钟（含扫荡）</td>
+                                <td class="comp-none">约60分钟（全手动）</td>
+                            </tr>
+                            <tr>
+                                <td>玩家期望</td>
+                                <td colspan="2" class="comp-gap">减负、节省时间、提升便捷性</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 原始对话 -->
+            <div class="detail-section">
+                <div class="detail-section-title">
+                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3h10v8H6l-3 3V3z" stroke="#1890ff" fill="none" stroke-width="1.2"/></svg>
+                    原始对话
+                </div>
+                <div class="original-conversation" id="detailConversation">
+                    <div class="conv-line">
+                        <span class="conv-time">2026-01-15 14:20:12</span>
+                        <span class="role-tag role-user">玩家</span>
+                        <span class="conv-text">你好，我想反馈一下游戏体验的问题</span>
+                    </div>
+                    <div class="conv-line">
+                        <span class="conv-time">2026-01-15 14:20:18</span>
+                        <span class="role-tag role-ai">AI (Agent)</span>
+                        <span class="conv-text">您好！请问有什么可以帮到您的？</span>
+                    </div>
+                    <div class="conv-line">
+                        <span class="conv-time">2026-01-15 14:21:35</span>
+                        <span class="role-tag role-user">玩家</span>
+                        <span class="conv-text">每天日常任务太多了，做完要一个小时，建议增加扫荡功能</span>
+                    </div>
+                    <div class="conv-line">
+                        <span class="conv-time">2026-01-15 14:22:01</span>
+                        <span class="role-tag role-ai">AI (Agent)</span>
+                        <span class="conv-text">感谢您的建议，我已记录您的反馈。</span>
+                    </div>
+                    <div class="conv-line highlight-conv">
+                        <span class="conv-time">2026-01-15 14:23:08</span>
+                        <span class="role-tag role-user">玩家</span>
+                        <span class="conv-text">建议增加副本扫荡功能，每天日常任务太多浪费时间，如果能一键完成就好了，隔壁XX游戏就有这个功能。我每天上班已经很累了，回来还要花一个小时做日常，真的受不了。</span>
+                    </div>
+                    <div class="conv-line">
+                        <span class="conv-time">2026-01-15 14:24:15</span>
+                        <span class="role-tag role-ai">AI (Agent)</span>
+                        <span class="conv-text">非常理解您的感受，您的建议已提交至产品团队，感谢您的支持！</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 评分规则配置弹窗 -->
+    <div class="modal-overlay" id="modelConfigModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>建议评分模型配置</h3>
+                <button class="close-btn" onclick="this.closest('.modal-overlay').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="config-group">
+                    <h4>文本特征</h4>
+                    <div class="config-row">
+                        <span class="config-label">最小文本长度</span>
+                        <input type="number" class="config-input" value="20" min="5" max="100">
+                        <span class="config-unit">字</span>
+                    </div>
+                    <div class="config-row">
+                        <span class="config-label">关键词列表</span>
+                        <input type="text" class="config-input wide" value="建议,希望,如果,能不能,优化,改进">
+                    </div>
+                    <div class="config-row">
+                        <span class="config-label">逻辑句式加分</span>
+                        <input type="number" class="config-input" value="15" min="0" max="50">
+                        <span class="config-unit">分</span>
+                    </div>
+                </div>
+                <div class="config-group">
+                    <h4>互动特征（社区发言）</h4>
+                    <div class="config-row">
+                        <span class="config-label">点赞数阈值</span>
+                        <input type="number" class="config-input" value="50" min="0">
+                    </div>
+                    <div class="config-row">
+                        <span class="config-label">回复数阈值</span>
+                        <input type="number" class="config-input" value="10" min="0">
+                    </div>
+                    <div class="config-row">
+                        <span class="config-label">KOL加权</span>
+                        <input type="number" class="config-input" value="20" min="0" max="50">
+                        <span class="config-unit">分</span>
+                    </div>
+                </div>
+                <div class="config-group">
+                    <h4>用户特征</h4>
+                    <div class="config-row">
+                        <span class="config-label">高活跃加权</span>
+                        <input type="number" class="config-input" value="10" min="0" max="30">
+                        <span class="config-unit">分</span>
+                    </div>
+                    <div class="config-row">
+                        <span class="config-label">高付费加权</span>
+                        <input type="number" class="config-input" value="10" min="0" max="30">
+                        <span class="config-unit">分</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="this.closest('.modal-overlay').style.display='none'">取消</button>
+                <button class="btn-primary-action" onclick="this.closest('.modal-overlay').style.display='none'">保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 竞品库配置弹窗 -->
+    <div class="modal-overlay" id="competitorConfigModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>竞品库配置</h3>
+                <button class="close-btn" onclick="this.closest('.modal-overlay').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>竞品名称</th>
+                            <th>别名/错别字</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>王者荣耀</td>
+                            <td>农药, 王者, wzry, 荣耀</td>
+                            <td><span class="status-badge status-done">启用</span></td>
+                            <td><a class="link-blue" href="#">编辑</a></td>
+                        </tr>
+                        <tr>
+                            <td>原神</td>
+                            <td>原, genshin, 米哈游</td>
+                            <td><span class="status-badge status-done">启用</span></td>
+                            <td><a class="link-blue" href="#">编辑</a></td>
+                        </tr>
+                        <tr>
+                            <td>LOL手游</td>
+                            <td>英雄联盟手游, lol, 撸啊撸</td>
+                            <td><span class="status-badge status-done">启用</span></td>
+                            <td><a class="link-blue" href="#">编辑</a></td>
+                        </tr>
+                        <tr>
+                            <td>和平精英</td>
+                            <td>吃鸡, 和平, pubg</td>
+                            <td><span class="status-badge status-done">启用</span></td>
+                            <td><a class="link-blue" href="#">编辑</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="btn-dashed" style="margin-top: 12px; width: 100%;">+ 添加竞品</button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="this.closest('.modal-overlay').style.display='none'">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=20260323c"></script>
+</body>
+</html>
